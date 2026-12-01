@@ -1,4 +1,5 @@
 import type {Group} from '../types/group';
+import Link from 'next/link';
 
 type GroupCardProps = {
   group: Group;
@@ -8,8 +9,9 @@ type GroupCardProps = {
 function GroupCard({ group, onDelete }: GroupCardProps) {
   return (
     <div>
-      <h2>{group.name}</h2>
-      <p>{group.description}</p>
+      <Link href={`/groups/${group.id}`}>
+        <h2>{group.name}</h2>
+      </Link>
 
       <button onClick={() => onDelete(group.id)}>
         削除

@@ -10,18 +10,11 @@ export default function Home() {
   const [groups, setGroups] = useState<Group[]>([
     {
       id: 1,
-      name: "北海道旅行",
-      description: "旅行の思い出を共有"
+      name: "個人マップ",
     },
     {
       id: 2,
       name: "友人グループ",
-      description: "みんなで行ったお店"
-    },
-    {
-      id: 3,
-      name: "思い出アルバム",
-      description: "大切な場所と写真"
     }
   ]);
 
@@ -30,11 +23,15 @@ export default function Home() {
   useEffect(() => {
     const savedGroups = localStorage.getItem('groups');
 
-    if(savedGroups) {
-       // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (savedGroups) {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setGroups(JSON.parse(savedGroups));
+    } catch {
+      console.log('保存データが正しくありません');
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+  }
+        // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoaded(true);
   }, []);
 
@@ -70,7 +67,6 @@ export default function Home() {
     const newGroup: Group = {
       id: Date.now(),
       name: trimmedName,
-      description:'新しく作成されたグループ'
     }
 
     setGroups((prevGroups) =>[...prevGroups, newGroup]);

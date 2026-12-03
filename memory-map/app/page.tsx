@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import GroupCard from './components/GroupCard';
 import type { Group } from './types/group';
+import MapView from './components/MapView'
 
 export default function Home() {
   
@@ -130,6 +131,7 @@ export default function Home() {
       
       <div className="map">
         <p>地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
+        <MapView />
       </div>
       
     </main>

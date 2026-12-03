@@ -1,22 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import GroupCard from './components/GroupCard';
 import type { Group } from './types/group';
 import MapView from './components/MapView'
 
 export default function Home() {
   
+  const nextGroupId = useRef(2);
 
   const [groups, setGroups] = useState<Group[]>([
     {
       id: 1,
       name: "個人マップ",
+      center: [139.7671, 35.6812],
     },
-    {
-      id: 2,
-      name: "友人グループ",
-    }
   ]);
 
   const [selectedGroupId, setSelectedGroupId] =useState<number | null>(null);
@@ -29,8 +27,22 @@ export default function Home() {
 
     if (savedGroups) {
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGroups(JSON.parse(savedGroups));
+      
+      const parsedGroups = JSON.parse(savedGroups) as Group[];
+
+      nextGroupId.current =
+      Math.max(2, ...parsedGroups.map((group) => group.id)) + 1;
+// eslint-disable-next-line react-hooks/set-state-in-effect
+setGroups(
+  parsedGroups.map((group) => ({
+    ...group,
+    center:
+      group.center ??
+      (group.id === 2
+        ? [135.4959, 34.7025]
+        : [139.7671, 35.6812]),
+  }))
+);
     } catch {
       console.log('保存データが正しくありません');
     }
@@ -45,7 +57,10 @@ export default function Home() {
     localStorage.setItem('groups', JSON.stringify(groups));
   }, [groups, isLoaded]);
 
+  
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMemoryOpen, setIsMemoryOpen] = useState(false);
 
 
   const [groupName, setGroupName] = useState('');
@@ -70,9 +85,11 @@ export default function Home() {
     }
 
     const newGroup: Group = {
-      id: Date.now(),
+      id: nextGroupId.current,
       name: trimmedName,
+      center: currentCenter ?? [139.7671, 35.6812],
     }
+    nextGroupId.current += 1;
 
     setGroups((prevGroups) =>[...prevGroups, newGroup]);
 
@@ -90,6 +107,28 @@ export default function Home() {
   (group) => group.id === selectedGroupId
 );
 
+const [currentCenter, setCurrentCenter] = useState<[number, number] | null>(null);
+
+useEffect(() => {
+  navigator.geolocation.getCurrentPosition((position) => {
+    setCurrentCenter([
+      position.coords.longitude,
+      position.coords.latitude,
+    ])
+  },
+  (error) => {
+      console.error("現在地を取得できませんでした", error);
+    }
+)
+}, []);
+
+useEffect(() => {
+  if(!currentCenter)return;
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  setGroups((groups) => 
+    groups.map((group)=>({...group, center: currentCenter}))
+  );
+},[currentCenter]);
 
   return (
     <main>
@@ -125,13 +164,26 @@ export default function Home() {
           onSelect={() => setSelectedGroupId(group.id)}
         />
       ))}
+
+      <button onClick={() => setIsMemoryOpen((open) => !open)}>思い出一覧</button>
         
+        </aside>
+      )}
+
+      {isMemoryOpen &&(
+        <aside  className='bg-[#dcdcdy]'>
+          <div>
+            <button>写真とコメント</button>
+            <button>全写真</button>
+          </div>
+          
+          <div></div>
         </aside>
       )}
       
       <div className="map">
         <p>地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
-        <MapView />
+        <MapView center={selectedGroup?.center ?? currentCenter} />
       </div>
       
     </main>

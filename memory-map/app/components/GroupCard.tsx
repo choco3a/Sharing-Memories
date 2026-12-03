@@ -4,15 +4,15 @@ import Link from 'next/link';
 type GroupCardProps = {
   group: Group;
   onDelete: (id: number) => void;
+  onSelect: () => void;
 };
 
-function GroupCard({ group, onDelete }: GroupCardProps) {
+function GroupCard({ group, onDelete, onSelect }: GroupCardProps) {
   return (
     <div>
-      <Link href={`/groups/${group.id}`}>
-        <h2>{group.name}</h2>
-      </Link>
-
+      <button onClick={onSelect}>
+        {group.name}
+      </button>
       <button onClick={() => onDelete(group.id)}>
         削除
       </button>

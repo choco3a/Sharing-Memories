@@ -18,6 +18,9 @@ export default function Home() {
     }
   ]);
 
+  const [selectedGroupId, setSelectedGroupId] =useState<number | null>(null);
+
+  //保存処理
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -41,7 +44,8 @@ export default function Home() {
     localStorage.setItem('groups', JSON.stringify(groups));
   }, [groups, isLoaded]);
 
-  
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
 
   const [groupName, setGroupName] = useState('');
 
@@ -73,18 +77,32 @@ export default function Home() {
 
     setGroupName('');
   }
-
+  //グループの削除
   function deleteGroup(id: number) {
     setGroups((prevGroups) => 
       prevGroups.filter((group) =>group.id !==id)
     );
   };
 
+  //地図の表示
+  const selectedGroup = groups.find(
+  (group) => group.id === selectedGroupId
+);
+
 
   return (
     <main>
-      <h1>Sharing Memories</h1>
-      <input 
+      <div className='min-h-20'>
+        <button onClick={() => setIsMenuOpen((open) => !open)} className='p-10'>
+        ☰
+      </button>
+      <input type='text' placeholder='検索...'/>
+      </div>
+      
+      
+      {isMenuOpen && (
+        <aside className='bg-[#dcdcdc]'>
+            <input 
         type='text'
         value={groupName}
         maxLength={15}
@@ -103,8 +121,17 @@ export default function Home() {
           key={group.id}
           group={group}
           onDelete={deleteGroup}
+          onSelect={() => setSelectedGroupId(group.id)}
         />
       ))}
+        
+        </aside>
+      )}
+      
+      <div className="map">
+        <p>地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
+      </div>
+      
     </main>
   );
 }

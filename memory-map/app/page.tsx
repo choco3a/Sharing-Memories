@@ -132,11 +132,12 @@ useEffect(() => {
 
   return (
     <main>
-      <div className='min-h-20'>
+      <div className='head'>
         <button onClick={() => setIsMenuOpen((open) => !open)} className='p-10'>
-        ☰
-      </button>
-      <input type='text' placeholder='検索...'/>
+          ☰
+        </button>
+        <input type='text' placeholder='検索...'/>
+        <p>地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
       </div>
       
       
@@ -174,6 +175,7 @@ useEffect(() => {
         <aside  className='bg-[#dcdcdy]'>
           <div>
             <button>写真とコメント</button>
+            <p>|</p>
             <button>全写真</button>
           </div>
           
@@ -182,7 +184,6 @@ useEffect(() => {
       )}
       
       <div className="map">
-        <p>地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
         <MapView center={selectedGroup?.center ?? currentCenter} />
       </div>
       

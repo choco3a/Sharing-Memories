@@ -21,50 +21,40 @@ type MapViewProps = {
 
 export default function MapView({ center }: MapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const markerRef = useRef<Marker | null>(null);
 
   useEffect(() => {
     const container = mapContainer.current;
-    if (!container) return;
 
-    let map: MapLibreMap | null = null;
-    let cancelled = false;
+    // 現在地がまだ取得できていなければ、地図を作らない
+    if (!container || !center) return;
 
-    function showMap(center: [number, number]) {
-    const container = mapContainer.current;
+    if (!mapRef.current) {
+      // 初回だけ地図を作る
+      mapRef.current = new MapLibreMap({
+        container,
+        style: "https://demotiles.maplibre.org/style.json",
+        center,
+        zoom: 5,
+      });
 
-    if (cancelled || !container) return;
-
-    map = new MapLibreMap({
-      container,
-      style: "https://demotiles.maplibre.org/style.json",
-      center,
-      zoom: 15,
-    });
-
-  new Marker({ color: "#2563eb" })
-    .setLngLat(center)
-    .addTo(map);
-}
-
-    const fallbackCenter: [number, number] = [139.7671, 35.6812];
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          showMap([
-            position.coords.longitude,
-            position.coords.latitude,
-          ]);
-        },
-        () => showMap(fallbackCenter)
-      );
+      markerRef.current = new Marker({ color: "#2563eb" })
+        .setLngLat(center)
+        .addTo(mapRef.current);
     } else {
-      showMap(fallbackCenter);
+      // center が変わったら、地図とマーカーを移動する
+      mapRef.current.setCenter(center);
+      markerRef.current?.setLngLat(center);
     }
+  }, [center]);
 
+  useEffect(() => {
+    // MapView が画面から外れるとき地図を片付ける
     return () => {
-      cancelled = true;
-      map?.remove();
+      mapRef.current?.remove();
+      mapRef.current = null;
+      markerRef.current = null;
     };
   }, []);
 

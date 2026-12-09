@@ -17,12 +17,16 @@ setWorkerUrl(
 
 type MapViewProps = {
   center: [number, number] | null;
+  onMapClick: (Location: [number, number]) => void;
 };
 
-export default function MapView({ center }: MapViewProps) {
+export default function MapView({ center, onMapClick }: MapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
+  const selectedMarkerRef = useRef<Marker | null>(null);
+
+  
 
   useEffect(() => {
     const container = mapContainer.current;
@@ -38,6 +42,24 @@ export default function MapView({ center }: MapViewProps) {
         center,
         zoom: 5,
       });
+      
+      mapRef.current.on("click", (event) => {
+        const location: [number, number] = [
+          event.lngLat.lng,
+          event.lngLat.lat,
+        ];
+
+        onMapClick(location);
+        console.log("クリック位置", location);
+
+        if (!selectedMarkerRef.current) {
+          selectedMarkerRef.current = new Marker({ color: "#e11d48" })
+            .setLngLat(location)
+            .addTo(mapRef.current!);
+        } else {
+          selectedMarkerRef.current.setLngLat(location);
+        }
+      });
 
       markerRef.current = new Marker({ color: "#2563eb" })
         .setLngLat(center)
@@ -48,6 +70,8 @@ export default function MapView({ center }: MapViewProps) {
       markerRef.current?.setLngLat(center);
     }
   }, [center]);
+
+  
 
   useEffect(() => {
     // MapView が画面から外れるとき地図を片付ける

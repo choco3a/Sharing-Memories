@@ -80,6 +80,10 @@ setGroups(
 ]
 
   const [groupName, setGroupName] = useState('');
+  //クリックしたときの座標
+  const [selectedLocation, setSelectedLocation] =useState<[number, number] | null>(null);
+  //写真を追加するためのボタン表示
+  const [isAddMemoryOpen, setIsAddMemoryOpen] = useState(false);
 
   function addGroup() {
     const trimmedName = groupName.trim();
@@ -155,6 +159,11 @@ useEffect(() => {
         <input type='text' placeholder='検索...'/>
         <button>検索</button>
         <p>選択中の地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
+        {selectedLocation && (
+          <p>
+            選択した場所：経度 {selectedLocation[0]}、緯度 {selectedLocation[1]}
+          </p>
+        )}
       </div>
       
       
@@ -254,7 +263,17 @@ useEffect(() => {
       )}
       
       <div className="map">
-        <MapView center={selectedGroup?.center ?? currentCenter} />
+        <MapView 
+          center={selectedGroup?.center ?? currentCenter} 
+          onMapClick={(location) => setSelectedLocation(location)}
+        />
+        {selectedLocation && (
+          <button onClick={() => setIsAddMemoryOpen(true)}>
+            写真を追加する
+          </button>
+        )
+
+        }
       </div>
       
     </main>

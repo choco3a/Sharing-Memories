@@ -42,13 +42,13 @@ body {
   width: 260px;
   height: 100vh;
   background: #222;
-  color: #000;
+  color: #000000;
   padding: 20px;
   box-sizing: border-box;
   z-index: 1001;
   transform: translateX(-100%); 
   transition: transform 0.3s ease;
-  background-color: #fff;
+  background-color: #d4d4d4;
 }
 .saidebar.is-open {
   transform: translateX(0);

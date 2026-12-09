@@ -48,7 +48,7 @@ body {
   z-index: 1001;
   transform: translateX(-100%); 
   transition: transform 0.3s ease;
-  background-color: #d4d4d4;
+  background-color: #e6dcdc;
 }
 .saidebar.is-open {
   transform: translateX(0);

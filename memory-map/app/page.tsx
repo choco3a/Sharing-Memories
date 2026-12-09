@@ -3,7 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import GroupCard from './components/GroupCard';
 import type { Group } from './types/group';
-import MapView from './components/MapView'
+import MapView from './components/MapView';
+import Image from "next/image";;
+
 
 export default function Home() {
   
@@ -58,10 +60,24 @@ setGroups(
   }, [groups, isLoaded]);
 
   
-
+  //サイドバー用
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  //思い出一覧用
   const [isMemoryOpen, setIsMemoryOpen] = useState(false);
-
+  //思い出一覧の写真とコメント、全写真用
+  const [memoryView, setMemoryView] = useState<'comments' | 'photos'>('comments');
+  const memoryItems= [
+  {
+    id: 1,
+    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyyx05DM_jYGqV-v5bEAUn8J-nMbQTX0h7ZmxGKNyKng&s=10",
+    comment: 'ラーメン',
+  },
+  {
+    id: 2,
+    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzpU4gdA6X_tT7XUWPL-dOXeakyxKGUziDBguEnnVXdg&s=1",
+    comment: 'ハンバーガー',
+  }
+]
 
   const [groupName, setGroupName] = useState('');
 
@@ -133,16 +149,21 @@ useEffect(() => {
   return (
     <main>
       <div className='head'>
-        <button onClick={() => setIsMenuOpen((open) => !open)} className='p-10'>
+        <button onClick={() => setIsMenuOpen((open) => !open)} className=''>
           ☰
         </button>
         <input type='text' placeholder='検索...'/>
-        <p>地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
+        <button>検索</button>
+        <p>選択中の地図：{selectedGroup?.name ?? "グループを選択してください"}</p>
       </div>
       
       
       {isMenuOpen && (
-        <aside className='bg-[#dcdcdc]'>
+        <aside className={`saidebar ${isMenuOpen ? "is-open" : ""}`}>
+          <button onClick={() =>setIsMenuOpen((open) => !open)}
+          >
+            ×
+          </button>
             <input 
         type='text'
         value={groupName}
@@ -162,24 +183,73 @@ useEffect(() => {
           key={group.id}
           group={group}
           onDelete={deleteGroup}
-          onSelect={() => setSelectedGroupId(group.id)}
+          onSelect={() => { 
+            setSelectedGroupId(group.id);
+            setIsMenuOpen(false)      
+          }}
         />
       ))}
 
-      <button onClick={() => setIsMemoryOpen((open) => !open)}>思い出一覧</button>
+      <button onClick={() => {
+        setIsMemoryOpen((open) => !open)
+        setIsMenuOpen(false);
+      }}>
+        思い出一覧
+      </button>
         
         </aside>
       )}
 
       {isMemoryOpen &&(
-        <aside  className='bg-[#dcdcdy]'>
-          <div>
-            <button>写真とコメント</button>
+        <aside>
+          <button onClick={() => setIsMemoryOpen(false)}>×</button>
+          <div className='memorymenu'>
+            <button 
+              className={memoryView === "comments" ? "active-tab" : ""}
+              onClick={() => setMemoryView('comments')}
+            >
+              写真とコメント
+            </button>
             <p>|</p>
-            <button>全写真</button>
+            <button 
+              className={memoryView === "photos" ? "active-tab" : ""}  
+              onClick={() => setMemoryView('photos')}
+            >
+              全写真
+            </button>
           </div>
           
-          <div></div>
+          {memoryView === 'comments' ? (
+            <div className='memory-list'>
+              {memoryItems.map((item) => (
+                <div className='item' key={item.id}>
+                  <Image
+                    src={item.src}
+                    alt={item.comment}
+                    width={200}
+                    height={200}
+                    unoptimized
+                  />
+                  <p>{item.comment}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className='memory-photos'>
+              {memoryItems.map((item) => (
+                <Image
+                  key={item.id}
+                  src={item.src}
+                  alt={item.comment}
+                  width={200}
+                  height={200}
+                  unoptimized
+                />
+              ))}
+            </div>
+          )
+          }
+
         </aside>
       )}
       
@@ -190,4 +260,5 @@ useEffect(() => {
     </main>
   );
 }
+
 

@@ -32,4 +32,41 @@ body {
 
 .head {
   display:flex;
+  
+}
+
+.saidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100vh;
+  background: #222;
+  color: #fff;
+  padding: 20px;
+  box-sizing: border-box;
+  z-index: 1001;
+  transform: translateX(-100%); 
+  transition: transform 0.3s ease;
+  background-color: #dcdcdc;
+}
+.saidebar.is-open {
+  transform: translateX(0);
+}
+
+.memorymenu {
+  display: flex;
+}
+
+.active-tab {
+  background-color: #555;
+  color: white;
+}
+
+.item {
+  display: flex;
+}
+.memory-photos {
+  display: grid;
+  grid-template-columns: repeat(3.1fr);
 }

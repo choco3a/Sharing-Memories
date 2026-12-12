@@ -127,7 +127,7 @@ setGroups(
   (group) => group.id === selectedGroupId
 );
 
-const [currentCenter, setCurrentCenter] = useState<[number, number] | null>(null);
+const [currentCenter, setCurrentCenter] = useState<[number, number]>([139.7671, 35.6812]);
 
 useEffect(() => {
   navigator.geolocation.getCurrentPosition((position) => {
@@ -138,6 +138,7 @@ useEffect(() => {
   },
   (error) => {
       console.error("現在地を取得できませんでした", error);
+      setCurrentCenter([139.7671, 35.6812]);
     }
 )
 }, []);
@@ -265,15 +266,42 @@ useEffect(() => {
       <div className="map">
         <MapView 
           center={selectedGroup?.center ?? currentCenter} 
+          selectedLocation={selectedLocation}
           onMapClick={(location) => setSelectedLocation(location)}
         />
         {selectedLocation && (
-          <button onClick={() => setIsAddMemoryOpen(true)}>
-            写真を追加する
-          </button>
-        )
+          <section className='place-panel'>
+            <button
+              className='place-panel-close'
+              onClick={() => {
+                setSelectedLocation(null)
+              }}
+              aria-label='閉じる'
+            >
+              ×
+            </button>
 
-        }
+            <h2>選択した場所</h2>
+
+            <p>
+              経度: {selectedLocation[0].toFixed(5)}
+              <br />
+              緯度: {selectedLocation[1].toFixed(5)}
+            </p>
+
+            <div className='place-actions'>
+              <button onClick={() => setIsAddMemoryOpen(true)} className='place-button'>
+                写真を追加する
+              </button>
+              <button className='place-button'>投稿</button>
+              <button className='place-button'>写真一覧</button>
+            </div>
+            <div>
+
+            </div>
+            
+          </section>
+        )}
       </div>
       
     </main>

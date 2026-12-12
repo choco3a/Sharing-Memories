@@ -17,10 +17,11 @@ setWorkerUrl(
 
 type MapViewProps = {
   center: [number, number] | null;
+  selectedLocation: [number, number] | null;
   onMapClick: (Location: [number, number]) => void;
 };
 
-export default function MapView({ center, onMapClick }: MapViewProps) {
+export default function MapView({ center, selectedLocation, onMapClick }: MapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -40,7 +41,7 @@ export default function MapView({ center, onMapClick }: MapViewProps) {
         container,
         style: "https://demotiles.maplibre.org/style.json",
         center,
-        zoom: 5,
+        zoom: 7,
       });
       
       mapRef.current.on("click", (event) => {
@@ -71,7 +72,12 @@ export default function MapView({ center, onMapClick }: MapViewProps) {
     }
   }, [center]);
 
-  
+  useEffect(() => {
+    if(selectedLocation === null){
+      selectedMarkerRef.current?.remove();
+      selectedMarkerRef.current = null;
+    }
+  }, [selectedLocation]);
 
   useEffect(() => {
     // MapView が画面から外れるとき地図を片付ける

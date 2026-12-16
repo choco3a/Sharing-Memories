@@ -5,7 +5,8 @@ import GroupCard from './components/GroupCard';
 import type { Group } from './types/group';
 import MapView from './components/MapView';
 import Image from "next/image";;
-
+import './globals.css';
+import AppLayout from './components/layout/AppLayout'; 
 
 export default function Home() {
   
@@ -153,6 +154,13 @@ useEffect(() => {
 
   return (
     <main>
+
+      {/* レイアウト */}
+      {/* <AppLayout>
+        <h1>My App</h1>
+      </AppLayout> */}
+
+
       <div className='head'>
         <button onClick={() => setIsMenuOpen((open) => !open)} className=''>
           ☰

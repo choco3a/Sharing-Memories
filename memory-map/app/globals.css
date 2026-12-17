@@ -36,23 +36,83 @@ body {
   
 }
 
-.saidebar {
+.app-layout {
+  min-height: 100vh;
+}
+
+.main-content {
+  min-height: 100vh;
+}
+
+.menu-button {
+  position: fixed;
+  z-index: 1002;
+  top: 12px;
+  left: 12px;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  border: 0;
+  background: rgb(0 0 0 / 30%);
+}
+
+.sidebar {
   position: fixed;
   top: 0;
   left: 0;
   width: 260px;
   height: 100vh;
-  background: #222;
-  color: #000000;
+  overflow-y: auto;
+  background: #e6dcdc;
+  color: #171717;
   padding: 20px;
   box-sizing: border-box;
   z-index: 1001;
-  transform: translateX(-100%); 
+  transform: translateX(-100%);
   transition: transform 0.3s ease;
-  background-color: #e6dcdc;
 }
-.saidebar.is-open {
+.sidebar.is-open {
   transform: translateX(0);
+}
+
+.sidebar-header,
+.group-card,
+.group-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.group-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.group-form {
+  flex-wrap: wrap;
+}
+
+.group-form input {
+  min-width: 0;
+  flex: 1;
+}
+
+.memory-panel {
+  position: absolute;
+  z-index: 20;
+  top: 12px;
+  left: 12px;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 16px;
+  background: white;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
 }
 
 .memorymenu {
@@ -69,7 +129,8 @@ body {
 }
 .memory-photos {
   display: grid;
-  grid-template-columns: repeat(3.1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .place-panel {

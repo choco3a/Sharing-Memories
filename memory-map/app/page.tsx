@@ -1,26 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import AppLayout from './components/layout/AppLayout';
 import MapView from './components/MapView';
 import type { Group } from './types/group';
 import './globals.css';
+import MemoryList from './components/memory/MemoryList';
 
 const defaultCenter: [number, number] = [139.7671, 35.6812];
-
-const memoryItems = [
-  {
-    id: 1,
-    src: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyyx05DM_jYGqV-v5bEAUn8J-nMbQTX0h7ZmxGKNyKng&s=10',
-    comment: 'ラーメン',
-  },
-  {
-    id: 2,
-    src: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzpU4gdA6X_tT7XUWPL-dOXeakyxKGUziDBguEnnVXdg&s=1',
-    comment: 'ハンバーガー',
-  },
-];
 
 export default function Home() {
   const nextGroupId = useRef(2);
@@ -34,6 +21,19 @@ export default function Home() {
   const [isMemoryOpen, setIsMemoryOpen] = useState(false);
   const [memoryView, setMemoryView] = useState<'comments' | 'photos'>('comments');
   const [isAddMemoryOpen, setIsAddMemoryOpen] = useState(false);
+
+  const memoryItems = [
+  {
+    id: 1,
+    src: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyyx05DM_jYGqV-v5bEAUn8J-nMbQTX0h7ZmxGKNyKng&s=10',
+    comment: 'ラーメン',
+  },
+  {
+    id: 2,
+    src: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzpU4gdA6X_tT7XUWPL-dOXeakyxKGUziDBguEnnVXdg&s=1',
+    comment: 'ハンバーガー',
+  },
+  ];
 
   useEffect(() => {
     const savedGroups = localStorage.getItem('groups');
@@ -100,8 +100,14 @@ export default function Home() {
         </header>
 
         {isMemoryOpen && (
-          <aside className="memory-panel">
-            <button type="button" onClick={() => setIsMemoryOpen(false)} aria-label="閉じる">×</button>
+          <aside className="memory-panel" aria-label="思い出一覧">
+            <div className="memory-panel-header">
+              <div>
+                <p className="memory-eyebrow">MEMORIES</p>
+                <h2>思い出一覧</h2>
+              </div>
+              <button className="memory-close" type="button" onClick={() => setIsMemoryOpen(false)} aria-label="閉じる">×</button>
+            </div>
             <div className="memorymenu">
               <button
                 type="button"
@@ -114,22 +120,8 @@ export default function Home() {
                 onClick={() => setMemoryView('photos')}
               >全写真</button>
             </div>
-            {memoryView === 'comments' ? (
-              <div className="memory-list">
-                {memoryItems.map((item) => (
-                  <div className="item" key={item.id}>
-                    <Image src={item.src} alt={item.comment} width={200} height={200} unoptimized />
-                    <p>{item.comment}</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="memory-photos">
-                {memoryItems.map((item) => (
-                  <Image key={item.id} src={item.src} alt={item.comment} width={200} height={200} unoptimized />
-                ))}
-              </div>
-            )}
+            <MemoryList memories={memoryItems} view={memoryView} />
+            {memoryItems.length === 0 && <p className="memory-empty">思い出はまだありません。</p>}
           </aside>
         )}
 

@@ -6,6 +6,7 @@ import MapView from './components/MapView';
 import type { Group } from './types/group';
 import './globals.css';
 import MemoryList from './components/memory/MemoryList';
+import OnePlace from './components/OnePlace';
 
 const defaultCenter: [number, number] = [139.7671, 35.6812];
 
@@ -20,7 +21,6 @@ export default function Home() {
   const [selectedLocation, setSelectedLocation] = useState<[number, number] | null>(null);
   const [isMemoryOpen, setIsMemoryOpen] = useState(false);
   const [memoryView, setMemoryView] = useState<'comments' | 'photos'>('comments');
-  const [isAddMemoryOpen, setIsAddMemoryOpen] = useState(false);
 
   const memoryItems = [
   {
@@ -81,16 +81,21 @@ export default function Home() {
   }
 
   return (
-    <AppLayout
+        <AppLayout
       groups={groups}
       selectedGroupId={selectedGroupId}
       onCreateGroup={createGroup}
       onSelectGroup={setSelectedGroupId}
       onDeleteGroup={deleteGroup}
-      onOpenMemories={() => setIsMemoryOpen(true)}
+      onOpenMemories={() => {
+        setSelectedLocation(null);
+        setIsMemoryOpen(true);
+      }}
     >
-      <main>
+
         <header className="head">
+    
+          
           <input type="search" placeholder="検索..." aria-label="地図を検索" />
           <button type="button">検索</button>
           <p>選択中の地図：{selectedGroup?.name ?? 'グループを選択してください'}</p>
@@ -129,28 +134,13 @@ export default function Home() {
           <MapView
             center={selectedGroup?.center ?? currentCenter}
             selectedLocation={selectedLocation}
-            onMapClick={setSelectedLocation}
+            onMapClick={(location) => {
+              setSelectedLocation(location);
+              setIsMemoryOpen(false);
+            }}
           />
-          {selectedLocation && (
-            <section className="place-panel">
-              <button
-                type="button"
-                className="place-panel-close"
-                onClick={() => setSelectedLocation(null)}
-                aria-label="閉じる"
-              >×</button>
-              <h2>選択した場所</h2>
-              <p>経度: {selectedLocation[0].toFixed(5)}<br />緯度: {selectedLocation[1].toFixed(5)}</p>
-              <div className="place-actions">
-                <button type="button" onClick={() => setIsAddMemoryOpen(true)} className="place-button">写真を追加する</button>
-                <button type="button" className="place-button">投稿</button>
-                <button type="button" className="place-button">写真一覧</button>
-              </div>
-              {isAddMemoryOpen && <p>写真の追加機能は準備中です。</p>}
-            </section>
-          )}
+          {selectedLocation && <OnePlace location={selectedLocation} onClose={() => setSelectedLocation(null)} />}
         </div>
-      </main>
-    </AppLayout>
+        </AppLayout>
   );
 }

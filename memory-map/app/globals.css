@@ -32,8 +32,13 @@ body {
 }
 
 .head {
-  display:flex;
-  
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 64px;
+  padding: 48px 12px 10px;
+  box-sizing: border-box;
 }
 
 .app-layout {
@@ -54,7 +59,7 @@ body {
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1003;
   border: 0;
   background: rgb(0 0 0 / 30%);
 }
@@ -70,7 +75,7 @@ body {
   color: #171717;
   padding: 20px;
   box-sizing: border-box;
-  z-index: 1001;
+  z-index: 1003;
   transform: translateX(-100%);
   transition: transform 0.3s ease;
 }
@@ -164,33 +169,31 @@ body {
 }
 
 .place-panel {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 10;
-  width: min(400px, calc(100% - 24px));
-  max-height: calc(100% - 24px);
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 20px;
-  color: #000000;
-  background: white;
-  box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
-  
+  z-index: 31;
+  color: #443a38;
 }
 
-.place-panel-close {
-  float: right;
+.place-coordinates {
+  margin: 0 0 18px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #f7f1ef;
+  color: #625653;
+  font-size: 13px;
+  line-height: 1.8;
 }
 
 .place-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .place-button {
-  background-color: #948f8f;
-  color: #ededed;
-  border-radius: 20%;
-  padding: 5px;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 11px;
+  background-color: #8f5c58;
+  color: #fff;
+  cursor: pointer;
 }
